@@ -22,6 +22,15 @@ Every push to `main` runs the golden-month test, type-checks, builds, and
 deploys `figma make/dist` to Cloudflare Pages (`owomida`), which serves
 `owomida.intitech.dev`. Pull requests build without deploying.
 
+Two repository secrets drive the deploy step:
+
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | API token with **Cloudflare Pages: Edit** and **Account Settings: Read** |
+| `CLOUDFLARE_ACCOUNT_ID` | `2fb98d66dd20d467c280a339b4081f11` |
+
+Without them the workflow still verifies and builds, and skips the deploy.
+
 ## What it does
 
 1. **Parses on the device.** `pdfjs-dist` reads the PDF in a worker; no byte
