@@ -1,7 +1,11 @@
 {
-  "description": "Review a month of bank statements as a visual money-flow post-mortem, helping you see what came in, where it went, and what remains.",
+  "title": "Owomida — Where did the money actually go?",
+  "description": "Owomida turns your bank statements into one clear, private visual story.",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.png"
   },
   "accessibility": {
     "addBypassLinks": false,
