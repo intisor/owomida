@@ -1,2 +1,11 @@
 # AgentPlat packages this default favicon directly from source without LFS hydration.
 favicon.png -filter -diff -merge -text
+
+# Owomida ships these icons from source. Keep them out of LFS so static hosts
+# (Cloudflare Pages, GitHub raw) serve real bytes without an LFS fetch step.
+favicon.svg  -filter -diff -merge -text
+favicon-32.png -filter -diff -merge -text
+favicon-96.png -filter -diff -merge -text
+apple-touch-icon.png -filter -diff -merge -text
+icon-192.png -filter -diff -merge -text
+icon-512.png -filter -diff -merge -text
