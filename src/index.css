@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #070a10;
+  --color-panel: #0c121b;
+  --color-panel-2: #111a25;
+  --color-line: #1b2532;
+  --color-mint: #4ade80;
+  --color-ice: #7dd3fc;
+  --color-ember: #fb7185;
+  --color-amber: #fbbf24;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: #e8eef7;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: rgba(74, 222, 128, 0.28);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.glow-mint {
+  box-shadow:
+    0 0 0 1px rgba(74, 222, 128, 0.25),
+    0 20px 60px -30px rgba(74, 222, 128, 0.6);
+}
+
+.grain {
+  background-image: radial-gradient(
+      circle at 20% 0%,
+      rgba(125, 211, 252, 0.12),
+      transparent 45%
+    ),
+    radial-gradient(circle at 85% 10%, rgba(251, 113, 133, 0.1), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(74, 222, 128, 0.08), transparent 45%);
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheen {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.sheen {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 45%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: sheen 1.4s linear infinite;
+}

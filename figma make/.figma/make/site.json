@@ -1,0 +1,10 @@
+{
+  "description": "Review a month of bank statements as a visual money-flow post-mortem, helping you see what came in, where it went, and what remains.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,275 @@
+/* ============================================================================
+   Owomida — design tokens
+   Paste this into the top of your global stylesheet (src/index.css).
+
+   Tailwind v4: keep `@import "tailwindcss";` FIRST, then the font @import,
+   then everything below. The `@theme inline` block at the bottom exposes the
+   tokens as Tailwind utilities (bg-paper, text-ink, border-rule, …).
+   ========================================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* --- surfaces: warm paper, never navy ------------------------------- */
+  --paper: #f6f1e7;        /* app canvas */
+  --paper-2: #ede6d8;      /* wells, sunken rows */
+  --paper-3: #e3dac8;      /* hover, pressed */
+
+  /* --- ink ------------------------------------------------------------- */
+  --ink: #14130f;          /* 16.5:1 on paper */
+  --ink-60: #5a554a;       /* 6.6:1 — all body copy */
+  --ink-40: #8a8273;       /* 3.4:1 — metadata >=18px only, never body */
+
+  /* --- structure ------------------------------------------------------- */
+  --rule: #d9cfbc;         /* 1px only */
+  --rule-strong: #bdb29c;  /* section dividers, river axis */
+
+  /* --- meaning (rationed) ---------------------------------------------- */
+  --ledger: #1c6b43;       /* money retained, "still yours" */
+  --brick: #b4341f;        /* outflow, failures, "left" */
+  --marker: #e8b23a;       /* highlight wash behind ink, never text */
+  --slate: #55606e;        /* neutral data, charges, other */
+
+  /* --- type ------------------------------------------------------------ */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* --- space / shape --------------------------------------------------- */
+  --gutter: 20px;
+  --radius-1: 2px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --radius-4: 16px;
+
+  /* --- motion ---------------------------------------------------------- */
+  --fast: 120ms;
+  --base: 180ms;
+  --slow: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================ type ramp ================================= */
+
+.t-display-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(44px, 11vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variation-settings: "WONK" 1, "SOFT" 0;
+  text-wrap: balance;
+}
+
+.t-display-l {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 7.4vw, 34px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  font-variation-settings: "WONK" 1, "SOFT" 0;
+  text-wrap: balance;
+}
+
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.t-body-l {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-60);
+  max-width: 46ch;
+}
+
+.t-body {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.t-label {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.t-micro {
+  font-size: 10.5px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--ink-60);
+}
+
+/* money: mono, tabular, never bolded */
+.num-xl,
+.num-l,
+.num,
+.num-s {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.num-xl { font-size: 34px; line-height: 1; }
+.num-l  { font-size: 22px; line-height: 1; }
+.num    { font-size: 16px; line-height: 1; letter-spacing: 0; }
+.num-s  { font-size: 12.5px; line-height: 1; letter-spacing: 0; }
+
+/* ============================ structure ================================= */
+
+/* the atom of the whole app: 1px rule, right-aligned amount */
+.rule-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  width: 100%;
+}
+.rule-row > .num-s,
+.rule-row > .num { margin-left: auto; white-space: nowrap; }
+.rule-row:hover { background: var(--paper-3); }
+
+/* =========================== signature ================================== */
+
+/* the month's verdict, once per report */
+.stamp {
+  position: relative;
+  display: block;
+  transform: rotate(-2.5deg);
+  background: var(--paper);
+  border: 2px solid var(--brick);
+  border-radius: var(--radius-1);
+  padding: 14px 16px 16px;
+  color: var(--ink);
+}
+.stamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.stamp[data-tone="positive"] { border-color: var(--ledger); }
+.stamp[data-tone="negative"] { border-color: var(--brick); }
+
+/* highlighter behind a phrase — at most one per viewport */
+.marker {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+.marker::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -4px;
+  right: -4px;
+  top: 0.12em;
+  bottom: 0.02em;
+  background: var(--marker);
+  transform: skewY(-1deg);
+  opacity: 0.9;
+}
+
+/* document cards get a tearable edge instead of a bottom border */
+.receipt-edge {
+  --tooth: 6px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - var(--tooth)),
+    88% 100%, 75% calc(100% - var(--tooth)), 63% 100%,
+    50% calc(100% - var(--tooth)), 38% 100%,
+    25% calc(100% - var(--tooth)), 13% 100%, 0 calc(100% - var(--tooth))
+  );
+}
+
+/* 3% paper grain, the only texture in the product */
+.paper-grain { position: relative; }
+.paper-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* the bottom sheet is the only elevated surface in the product */
+.sheet {
+  background: var(--paper);
+  border-radius: var(--radius-4) var(--radius-4) 0 0;
+  box-shadow: 0 -8px 40px rgba(20, 19, 15, 0.18);
+}
+
+/* ============================ behaviour ================================= */
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: var(--radius-1);
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.rise { animation: riseIn var(--slow) var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* ===================== Tailwind v4 theme mapping ======================== */
+/* Delete this block if your project is not on Tailwind v4.               */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-60: var(--ink-60);
+  --color-ink-40: var(--ink-40);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ledger: var(--ledger);
+  --color-brick: var(--brick);
+  --color-marker: var(--marker);
+  --color-slate: var(--slate);
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}

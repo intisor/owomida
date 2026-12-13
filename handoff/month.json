@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "title": "November 2026",
+    "period": "1 Nov – 9 Dec 2026",
+    "sources": [
+      { "bank": "OPay", "rows": 67 },
+      { "bank": "GTBank", "rows": 19 }
+    ],
+    "accountHolder": "Account holder",
+    "currency": "NGN",
+    "note": "Every `kobo` value is an integer number of kobo (naira × 100). Every `text` value is the exact string the app prints. Use these values verbatim — never recompute, never convert to floats."
+  },
+
+  "totals": {
+    "opening": { "kobo": 1634409, "text": "₦16,344.09", "label": "Opening" },
+    "inflow": { "kobo": 22105000, "text": "₦221,050.00", "label": "Came in" },
+    "pool": { "kobo": 23739409, "text": "₦237,394.09", "label": "Everything that came in" },
+    "outflow": { "kobo": 21597225, "text": "₦215,972.25", "label": "Left" },
+    "remaining": { "kobo": 2142184, "text": "₦21,421.84", "label": "Still yours" },
+    "remainingShare": 9.0,
+    "arithmetic": "₦16,344.09 + ₦221,050.00 − ₦215,972.25 = ₦21,421.84"
+  },
+
+  "verdict": {
+    "label": "THE VERDICT",
+    "tone": "neutral",
+    "sentence": "School & fees was the biggest pipe, but 74 purchases under ₦5,000 took 44% of everything that left.",
+    "markerPhrase": "74 purchases under ₦5,000"
+  },
+
+  "categories": [
+    { "label": "School & fees",       "kobo": 7746125, "text": "₦77,461.25", "count": 2,  "share": 35.9, "color": "#3D6B80", "note": "2 payments" },
+    { "label": "Rent & housing",      "kobo": 4400000, "text": "₦44,000.00", "count": 2,  "share": 20.4, "color": "#5B4B8A", "note": "2 payments" },
+    { "label": "POS & cash out",      "kobo": 2422000, "text": "₦24,220.00", "count": 14, "share": 11.2, "color": "#6E6656", "note": "14 withdrawals" },
+    { "label": "Transfers to people", "kobo": 2215000, "text": "₦22,150.00", "count": 14, "share": 10.3, "color": "#A9701F", "note": "14 transfers" },
+    { "label": "Food & groceries",    "kobo": 1879000, "text": "₦18,790.00", "count": 22, "share": 8.7,  "color": "#B4341F", "note": "22 purchases" },
+    { "label": "Clothing",            "kobo": 1150000, "text": "₦11,500.00", "count": 2,  "share": 5.3,  "color": "#1F7A6B", "note": "2 purchases" },
+    { "label": "Airtime & data",      "kobo": 879030,  "text": "₦8,790.30",  "count": 11, "share": 4.1,  "color": "#4E7A2E", "note": "11 top-ups" },
+    { "label": "Electronics",         "kobo": 420000,  "text": "₦4,200.00",  "count": 2,  "share": 1.9,  "color": "#4A6FA5", "note": "2 purchases" },
+    { "label": "Health",              "kobo": 210000,  "text": "₦2,100.00",  "count": 1,  "share": 1.0,  "color": "#2E7D4F", "note": "1 payment" },
+    { "label": "Bills & utilities",   "kobo": 180000,  "text": "₦1,800.00",  "count": 1,  "share": 0.8,  "color": "#B08A1E", "note": "1 payment" },
+    { "label": "Subscriptions",       "kobo": 80000,   "text": "₦800.00",    "count": 1,  "share": 0.4,  "color": "#55606E", "note": "1 charge" },
+    { "label": "Bank charges & taxes","kobo": 16070,   "text": "₦160.70",    "count": 5,  "share": 0.1,  "color": "#8A8273", "note": "5 charges" }
+  ],
+
+  "people": [
+    { "rank": 1,  "label": "Remita Checkout",             "kobo": 7346125, "text": "₦73,461.25", "count": 1,  "share": 34.0 },
+    { "rank": 2,  "label": "Adewuyi Abdulwajeed Adelaja", "kobo": 4000000, "text": "₦40,000.00", "count": 1,  "share": 18.5 },
+    { "rank": 3,  "label": "Unlabelled / POS",            "kobo": 1875100, "text": "₦18,751.00", "count": 19, "share": 8.7 },
+    { "rank": 4,  "label": "Omolade Oluwabusol Capit",    "kobo": 560000,  "text": "₦5,600.00",  "count": 2,  "share": 2.6 },
+    { "rank": 5,  "label": "Hamzat Yidiat Omotunde",      "kobo": 500000,  "text": "₦5,000.00",  "count": 1,  "share": 2.3 },
+    { "rank": 6,  "label": "Moniemfb Transfer-adija Ohunene", "kobo": 438000, "text": "₦4,380.00", "count": 2, "share": 2.0 },
+    { "rank": 7,  "label": "Ronke Bobola",                "kobo": 430000,  "text": "₦4,300.00",  "count": 6,  "share": 2.0 },
+    { "rank": 8,  "label": "Mojisola Yetunde Osunkoya",   "kobo": 400000,  "text": "₦4,000.00",  "count": 1,  "share": 1.9 },
+    { "rank": 9,  "label": "Moses Olasunkanmi Ejide",     "kobo": 400000,  "text": "₦4,000.00",  "count": 1,  "share": 1.9 },
+    { "rank": 10, "label": "Kikelomo Omoboni Owoyemi",    "kobo": 400000,  "text": "₦4,000.00",  "count": 4,  "share": 1.9 }
+  ],
+
+  "peopleTail": {
+    "distinct": 43,
+    "shown": 10,
+    "label": "33 others",
+    "kobo": 5248000,
+    "text": "₦52,480.00",
+    "share": 24.3,
+    "note": "Top 10 counterparties cover 75.7% of spend; 33 more share the rest. The UI shows a single '33 others' row, not all of them."
+  },
+
+  "time": [
+    { "label": "Morning",    "window": "5am–12pm",  "kobo": 1166130,  "text": "₦1,161.30",  "count": 12, "share": 5.4,  "color": "#8A8273" },
+    { "label": "Afternoon",  "window": "12pm–5pm",  "kobo": 13976125, "text": "₦139,761.25","count": 22, "share": 64.7, "color": "#55606E" },
+    { "label": "Evening",    "window": "5pm–9pm",   "kobo": 5634900,  "text": "₦56,349.00", "count": 34, "share": 26.1, "color": "#6E6656" },
+    { "label": "Late night", "window": "9pm–5am",   "kobo": 820070,   "text": "₦8,200.70",  "count": 9,  "share": 3.8,  "color": "#B4341F" }
+  ],
+
+  "behaviour": {
+    "micro": {
+      "threshold": 500000,
+      "count": 74,
+      "kobo": 9451100,
+      "text": "₦94,511.00",
+      "share": 43.8,
+      "sentence": "74 purchases under ₦5,000 quietly took 44% of everything you spent."
+    },
+    "lateNight": { "count": 9, "kobo": 820070, "text": "₦8,200.70" },
+    "charges": { "count": 5, "kobo": 16070, "text": "₦160.70" },
+    "selfTransfer": { "count": 1, "kobo": 3500000, "text": "₦35,000.00", "sentence": "1 transfer to yourself cancelled out — ₦35,000.00 of fake income." }
+  },
+
+  "residual": [
+    { "label": "GTBank — closing balance",              "kobo": 1112434, "text": "₦11,124.34" },
+    { "label": "OPay OWealth — closing balance",        "kobo": 499646,  "text": "₦4,996.46" },
+    { "label": "OPay Spend & Save — net of withdrawals", "kobo": 530104, "text": "₦5,301.04" }
+  ],
+
+  "checks": [
+    { "ok": true, "label": "OPay totals", "detail": "Every parsed row adds up to the statement's ₦217,052.25 debit total." },
+    { "ok": true, "label": "GTBank running balance", "detail": "19 rows each reconcile with the printed balance column." },
+    { "ok": true, "label": "Self-transfers removed", "detail": "1 matching debit/credit pair cancelled out — ₦35,000.00 of fake income." },
+    { "ok": true, "label": "Pool arithmetic", "detail": "Opening ₦16,344.09 + inflow ₦221,050.00 − outflow ₦215,972.25 = ₦21,421.84." }
+  ],
+
+  "onboarding": {
+    "question": "Where did the money actually go?",
+    "lede": "Drop the PDFs from every account you own. They are read on this device and never uploaded.",
+    "assurances": ["0 files", "100% on-device", "₦0 cost"],
+    "banks": ["OPay", "GTBank", "+ more"],
+    "receipt": [
+      { "date": "18 Nov", "description": "POS · RONKE BOBOLA", "text": "−₦500.00" },
+      { "date": "23 Nov", "description": "POS · RONKE BOBOLA", "text": "−₦500.00" },
+      { "date": "7 Dec",  "description": "MUIZ ONIMISI DAMISA", "text": "−₦1,600.00" }
+    ]
+  }
+}

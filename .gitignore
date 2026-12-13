@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.verify/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+owomida-handoff.zip
