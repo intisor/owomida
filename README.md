@@ -1,3 +1,14 @@
+<p align="center">
+  <img src="./assets/hero-banner.svg" alt="Owomida — Visual Money Autopsy for Nigerian Bank Statements" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://owomida.intitech.dev"><img src="https://img.shields.io/badge/Live-owomida.intitech.dev-09090b?style=flat-square&labelColor=09090b&color=22c55e" alt="Live" /></a>
+  <img src="https://img.shields.io/badge/Math-Integer%20Kobo-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="Integer Kobo" />
+  <img src="https://img.shields.io/badge/PDF-On--Device%20Worker-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="On-Device PDF" />
+  <a href="https://intitech.dev/"><img src="https://img.shields.io/badge/Built%20by-INTITECH-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="INTITECH" /></a>
+</p>
+
 # Owomida
 
 A visual money autopsy for Nigerian bank statements. Drop the PDFs from every
