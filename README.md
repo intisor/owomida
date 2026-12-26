@@ -162,3 +162,8 @@ the repo:
 Every row must balance before a check prints `ok`; a parser that drifts shows up
 as `FAIL` with the offending rows instead of a prettier story.
 
+
+
+---
+
+Built by [INTITECH](https://intitech.dev/) · [github.com/intisor](https://github.com/intisor)
