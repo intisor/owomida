@@ -1,0 +1,9 @@
+# Owomida
+
+> Visual money autopsy for Nigerian bank statements (OPay, GTBank, UBA). Parsed 100% on-device with pdfjs-dist and integer kobo math.
+
+## Links
+- Live App: https://owomida.intitech.dev/
+- Source: https://github.com/intisor/owomida
+- Built by: Abdulawwal Intisor (INTITECH) — https://intitech.dev/
+- GitHub: https://github.com/intisor
