@@ -9,7 +9,9 @@ interface Props {
   onClose: () => void
 }
 
-const ENDPOINT = (import.meta.env.VITE_LAYOUT_SAMPLE_ENDPOINT as string | undefined) || ""
+const ENDPOINT =
+  (import.meta.env.VITE_LAYOUT_SAMPLE_ENDPOINT as string | undefined) ||
+  "https://owomida-layouts.intitech.dev/v1/layout-sample"
 const QUEUE_KEY = "owomida_layout_samples"
 
 function saveLocalSample(payload: Record<string, unknown>) {
