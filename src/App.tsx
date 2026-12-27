@@ -21,10 +21,12 @@ import {
 } from "lucide-react"
 import MoneyRiver from "./components/MoneyRiver"
 import AiPanel from "./components/AiPanel"
+import LayoutSampleDialog from "./components/LayoutSampleDialog"
 import { Sheet, TxnRow } from "./components/Sheet"
 import { buildDemo } from "./core/demo"
 import { loadOverrides, saveOverrides } from "./core/ai"
 import { PasswordRequiredError, readStatement } from "./core/parsers"
+import { buildLayoutSample, type ScrubbedLayoutSample } from "./core/scrub"
 import { analyze } from "./core/analyze"
 import { fmtN, fmtN0, fmtPct, shortDate } from "./core/money"
 import { downloadShareCard } from "./core/share"
@@ -765,6 +767,11 @@ export default function App() {
   const [prompt, setPrompt] = useState<
     (PasswordPrompt & { resolve: (v: string) => void; reject: () => void }) | null
   >(null)
+  const [layoutPrompt, setLayoutPrompt] = useState<{
+    fileName: string
+    reason: string
+    sample: ScrubbedLayoutSample
+  } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [aiOpen, setAiOpen] = useState(false)
   const [aiNote, setAiNote] = useState<{
@@ -810,8 +817,16 @@ export default function App() {
 
         for (let attempt = 0; attempt < 4 && !unlocked; attempt++) {
           try {
-            const { statement } = await readStatement(file, password)
-            statements.push(statement)
+            const { statement, pdf } = await readStatement(file, password)
+            if (statement.transactions.length === 0) {
+              setLayoutPrompt({
+                fileName: file.name,
+                reason: "zero_transactions",
+                sample: buildLayoutSample(pdf.lines),
+              })
+            } else {
+              statements.push(statement)
+            }
             unlocked = true
           } catch (err) {
             if (err instanceof PasswordRequiredError) {
@@ -911,6 +926,15 @@ export default function App() {
             prompt.reject()
             setPrompt(null)
           }}
+        />
+      )}
+
+      {layoutPrompt && (
+        <LayoutSampleDialog
+          fileName={layoutPrompt.fileName}
+          reason={layoutPrompt.reason}
+          sample={layoutPrompt.sample}
+          onClose={() => setLayoutPrompt(null)}
         />
       )}
 
