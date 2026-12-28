@@ -64,7 +64,9 @@ object AlertParser {
         if (amountKobo <= 0L) return null
 
         val bank = if (bankFromPkg == "SMS") {
-            BANK_TEXT_HINTS.firstOrNull { (_, re) -> re.containsMatchIn(combined) }?.first ?: "SMS Bank"
+            BANK_TEXT_HINTS.firstOrNull { (_, re) -> re.containsMatchIn(title) }?.first
+                ?: BANK_TEXT_HINTS.firstOrNull { (_, re) -> re.containsMatchIn(body) }?.first
+                ?: "SMS Bank"
         } else {
             bankFromPkg
         }
