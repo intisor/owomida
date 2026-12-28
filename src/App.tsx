@@ -161,7 +161,7 @@ function Intro({
         <div className="mt-4 grid items-center gap-10 lg:mt-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-ice/25 bg-ice/10 px-3 py-1 text-[11px] font-medium text-ice">
-              <Sparkles size={12} /> No sign-up · no BVN · no upload
+              <Sparkles size={12} /> No sign-up · no BVN · stays on device
             </span>
             <h1 className="mt-5 text-[44px] font-semibold leading-[0.95] tracking-[-0.035em] sm:text-[64px]">
               Where did the
@@ -192,7 +192,7 @@ function Intro({
 
             <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
               {[
-                ["0", "files uploaded"],
+                ["0", "PDFs leave your phone"],
                 ["100%", "on-device parsing"],
                 ["₦0", "cost to see your damage"],
               ].map(([value, label]) => (
@@ -945,7 +945,7 @@ export default function App() {
             <p className="mt-3 text-[13px] font-medium">Reading statement…</p>
             <p className="mt-1 truncate text-[11px] text-white/40">{progress}</p>
             <p className="mt-3 text-[10.5px] text-white/25">
-              Parsing locally. Nothing is uploaded.
+              Parsing locally. Your PDF stays on this device.
             </p>
           </div>
         </div>
