@@ -99,8 +99,8 @@ function DropZone({
         {busy ? "Reading your statements…" : "Drop your statement PDFs"}
       </p>
       <p className="mt-1 max-w-[260px] text-[12px] leading-relaxed text-white/45">
-        OPay, GTBank and UBA today. Everything is read on this device — nothing is
-        uploaded.
+        OPay, GTBank and UBA today. Parsed on this device — PDFs are never
+        uploaded. Unsupported bank? Send an anonymized layout sample.
       </p>
       <button
         onClick={() => input.current?.click()}
@@ -130,8 +130,8 @@ function DropZone({
             {bank}
           </span>
         ))}
-        <span className="rounded-full border border-dashed border-white/10 px-2.5 py-1 text-[10px] text-white/30">
-          more soon
+        <span className="rounded-full border border-dashed border-white/15 px-2.5 py-1 text-[10px] text-white/40">
+          any other bank → request layout
         </span>
       </div>
     </div>

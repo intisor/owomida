@@ -95,7 +95,7 @@ export const BANK_WORDS = [
   "POLARIS",
   "FIDELITY",
   "STANBIC",
-  "PROVIDEUS",
+  "PROVIDUS",
   "CARBON",
   "FAIRMONEY",
   "9PSB",
