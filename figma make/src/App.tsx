@@ -12,7 +12,7 @@ import FinanceTrackerLedger from "./components/FinanceTrackerLedger";
 import type { OwomidaSession } from "./session";
 
 type Lens = "category" | "hour" | "person";
-type ReportMode = "river" | "mindmap" | "tracker";
+type ReportMode = "moneymap" | "tracker";
 type View = "landing" | "report";
 
 type RiverItem = {
@@ -2529,7 +2529,7 @@ function Report({
   const month = useMonth();
   const isParsed = useIsParsed();
   const [lens, setLens] = useState<Lens>("category");
-  const [mode, setMode] = useState<ReportMode>("river");
+  const [mode, setMode] = useState<ReportMode>("moneymap");
   const [exact, setExact] = useState(true);
   const [selected, setSelected] = useState<RiverItem | null>(null);
 
@@ -2587,14 +2587,8 @@ function Report({
 
         <nav className="fl-mode-tabs" aria-label="Workspace view">
           <button
-            className={mode === "river" ? "active" : ""}
-            onClick={() => setMode("river")}
-          >
-            River &amp; tank
-          </button>
-          <button
-            className={mode === "mindmap" ? "active" : ""}
-            onClick={() => setMode("mindmap")}
+            className={mode === "moneymap" ? "active" : ""}
+            onClick={() => setMode("moneymap")}
           >
             Money-Map
           </button>
@@ -2606,8 +2600,8 @@ function Report({
           </button>
         </nav>
 
-        {mode === "river" && (
-          <nav className="lens-tabs" aria-label="Report lens">
+        {mode === "moneymap" && (
+          <nav className="lens-tabs" aria-label="Money-Map lens">
             {(["category", "hour", "person"] as Lens[]).map((item) => (
               <button
                 key={item}
@@ -2634,22 +2628,32 @@ function Report({
 
         <StatTrio report />
 
-        {mode === "mindmap" && (
-          <SpendingMindMapLedger
-            analysis={session.analysis}
-            exact={exact}
-            onSelectSlice={(slice) =>
-              setSelected({
-                label: slice.label,
-                text: exact ? fmtN(slice.total) : `${slice.pct.toFixed(1)}%`,
-                count: slice.count,
-                share: Math.round(slice.pct * 10) / 10,
-                color: slice.color,
-                note: `${slice.count} ${slice.count === 1 ? "transaction" : "transactions"}`,
-                kobo: slice.total,
-              })
-            }
-          />
+        {mode === "moneymap" && (
+          <>
+            <SpendingMindMapLedger
+              key={lens}
+              analysis={session.analysis}
+              lens={lens}
+              exact={exact}
+              onSelectSlice={(slice) =>
+                setSelected({
+                  label: slice.label,
+                  text: exact ? fmtN(slice.total) : `${slice.pct.toFixed(1)}%`,
+                  count: slice.count,
+                  share: Math.round(slice.pct * 10) / 10,
+                  color: slice.color,
+                  note: `${slice.count} ${slice.count === 1 ? "transaction" : "transactions"}`,
+                  kobo: slice.total,
+                })
+              }
+            />
+
+            <HundredStory items={items} onSelect={setSelected} />
+
+            {lens === "category" && <LeakCompare />}
+
+            {!isParsed && <MultiMonthCascade exact={exact} />}
+          </>
         )}
 
         {mode === "tracker" && (
@@ -2662,23 +2666,6 @@ function Report({
             onDeleteManual={session.deleteManual}
             onSetBudget={session.setBudget}
           />
-        )}
-
-        {mode === "river" && (
-          <>
-            <HundredStory items={items} onSelect={setSelected} />
-
-            {lens === "category" && <LeakCompare />}
-
-            {!isParsed && <MultiMonthCascade exact={exact} />}
-
-            <MoneyCurrent
-              items={items}
-              exact={exact}
-              lens={lens}
-              onSelect={setSelected}
-            />
-          </>
         )}
 
         <section className="remaining">

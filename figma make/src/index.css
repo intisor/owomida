@@ -3077,6 +3077,12 @@
   border-color: var(--ink);
 }
 
+.fl-mindmap-actions button.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .fl-mindmap-canvas {
   position: relative;
   height: 520px;

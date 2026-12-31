@@ -2,6 +2,8 @@ import { useCallback, useMemo, useRef, useState } from "react"
 import type { Analysis, Kobo, Slice, Txn } from "../core/types"
 import { fmtN, shortDate } from "../core/money"
 
+export type MoneyMapLens = "category" | "hour" | "person"
+
 interface MindNode {
   id: string
   label: string
@@ -10,7 +12,7 @@ interface MindNode {
   count: number
   depth: 1 | 2 | 3
   color: string
-  categoryKey: string
+  groupKey: string
   slice?: Slice
   children: MindNode[]
 }
@@ -39,6 +41,7 @@ interface TankBand {
 
 interface Props {
   analysis: Analysis
+  lens: MoneyMapLens
   exact: boolean
   onSelectSlice: (slice: Slice) => void
 }
@@ -63,9 +66,8 @@ function moneyLabel(kobo: Kobo, pct: number, exact: boolean): string {
   return rounded.endsWith(".00") ? rounded.slice(0, -3) : rounded
 }
 
-/** Mini isometric cuboid tank rendered inside each Level-1 category node. */
+/** Mini isometric cuboid tank rendered inside each Level-1 node. */
 function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
-  // Perceptual scale so small 2–3% slices still show a legible fill sliver
   const fillRatio = Math.max(0.08, Math.min(1, Math.sqrt(Math.max(0, pct) / 40)))
   const xL = 3
   const xR = 25
@@ -78,14 +80,7 @@ function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
   const fillY = yBot - fillH
 
   return (
-    <svg
-      width="37"
-      height="48"
-      viewBox="0 0 37 48"
-      className="mm-mini-tank"
-      aria-hidden="true"
-    >
-      {/* Back + Left walls */}
+    <svg width="37" height="48" viewBox="0 0 37 48" className="mm-mini-tank" aria-hidden="true">
       <polygon
         points={`${xL + dx},${yTop - dy} ${xR + dx},${yTop - dy} ${xR + dx},${yBot - dy} ${xL + dx},${yBot - dy}`}
         fill="#EDE6D8"
@@ -98,7 +93,6 @@ function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
         stroke="#BDB29C"
         strokeWidth="0.7"
       />
-      {/* Proportional liquid fill */}
       <rect x={xL} y={fillY} width={xR - xL} height={fillH} fill={color} />
       <polygon
         points={`${xR},${fillY} ${xR + dx},${fillY - dy} ${xR + dx},${yBot - dy} ${xR},${yBot}`}
@@ -110,7 +104,6 @@ function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
         fill={color}
         fillOpacity="0.62"
       />
-      {/* Crisp ink wireframe */}
       <rect x={xL} y={yTop} width={xR - xL} height={tankH} fill="none" stroke="#14130F" strokeWidth="0.95" />
       <line x1={xL} y1={yTop} x2={xL + dx} y2={yTop - dy} stroke="#14130F" strokeWidth="0.8" />
       <line x1={xR} y1={yTop} x2={xR + dx} y2={yTop - dy} stroke="#14130F" strokeWidth="0.8" />
@@ -120,98 +113,112 @@ function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
   )
 }
 
-function buildCategoryTrees(analysis: Analysis): MindNode[] {
+function buildLeafTxns(txns: Txn[], fallback: string, color: string, groupKey: string, parentSlice: Slice, outflow: Kobo): MindNode[] {
+  return [...txns]
+    .sort((a, b) => b.debit - a.debit)
+    .slice(0, 4)
+    .map((t) => ({
+      id: `txn:${t.id}`,
+      label: `${shortDate(t.date)} · ${(t.description || fallback).slice(0, 20)}`,
+      amount: t.debit,
+      pct: outflow ? (t.debit / outflow) * 100 : 0,
+      count: 1,
+      depth: 3 as const,
+      color,
+      groupKey,
+      slice: parentSlice,
+      children: [],
+    }))
+}
+
+function buildTreesForLens(analysis: Analysis, lens: MoneyMapLens): MindNode[] {
   const safePool = Math.max(1, analysis.pool)
-  const nodes: MindNode[] = analysis.categories.slice(0, 8).map((cat) => {
-    const byMerchant = new Map<string, Txn[]>()
-    for (const txn of cat.txns) {
-      const label = (txn.person || txn.description || "General")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 26)
-      const list = byMerchant.get(label) ?? []
+  const sourceSlices: Slice[] =
+    lens === "hour"
+      ? analysis.timeBuckets
+      : lens === "person"
+        ? analysis.people.slice(0, 8)
+        : analysis.categories.slice(0, 8)
+
+  const nodes: MindNode[] = sourceSlices.map((slice) => {
+    // Sub-group by counterparty (or category when already on the person lens)
+    const bySub = new Map<string, Txn[]>()
+    for (const txn of slice.txns) {
+      const raw =
+        lens === "person"
+          ? `${shortDate(txn.date)} · ${txn.description || "Payment"}`
+          : txn.person || txn.description || "General"
+      const label = raw.replace(/\s+/g, " ").trim().slice(0, 26)
+      const list = bySub.get(label) ?? []
       list.push(txn)
-      byMerchant.set(label, list)
+      bySub.set(label, list)
     }
 
-    const merchantNodes: MindNode[] = Array.from(byMerchant.entries())
-      .map(([merchant, txns]) => {
+    const subNodes: MindNode[] = Array.from(bySub.entries())
+      .map(([subLabel, txns]) => {
         const total = txns.reduce((s, t) => s + t.debit, 0)
         const pct = analysis.outflow ? (total / analysis.outflow) * 100 : 0
-        const merchantSlice: Slice = {
-          key: `${cat.key}:${merchant}`,
-          label: `${cat.label} · ${merchant}`,
+        const subSlice: Slice = {
+          key: `${slice.key}:${subLabel}`,
+          label: `${slice.label} · ${subLabel}`,
           total,
           count: txns.length,
           pct,
-          color: cat.color,
+          color: slice.color,
           txns,
         }
-        const leafTxns: MindNode[] = [...txns]
-          .sort((a, b) => b.debit - a.debit)
-          .slice(0, 4)
-          .map((t) => ({
-            id: `txn:${t.id}`,
-            label: `${shortDate(t.date)} · ${(t.description || merchant).slice(0, 20)}`,
-            amount: t.debit,
-            pct: analysis.outflow ? (t.debit / analysis.outflow) * 100 : 0,
-            count: 1,
-            depth: 3 as const,
-            color: cat.color,
-            categoryKey: cat.key,
-            slice: merchantSlice,
-            children: [],
-          }))
-
         return {
-          id: `m:${cat.key}:${merchant}`,
-          label: merchant,
+          id: `sub:${lens}:${slice.key}:${subLabel}`,
+          label: subLabel,
           amount: total,
           pct,
           count: txns.length,
           depth: 2 as const,
-          color: cat.color,
-          categoryKey: cat.key,
-          slice: merchantSlice,
-          children: leafTxns,
+          color: slice.color,
+          groupKey: slice.key,
+          slice: subSlice,
+          children:
+            lens === "person" || txns.length <= 1
+              ? []
+              : buildLeafTxns(txns, subLabel, slice.color, slice.key, subSlice, analysis.outflow),
         }
       })
       .sort((a, b) => b.amount - a.amount)
       .slice(0, 5)
 
     return {
-      id: `cat:${cat.key}`,
-      label: cat.label,
-      amount: cat.total,
-      pct: (cat.total / safePool) * 100,
-      count: cat.count,
+      id: `top:${lens}:${slice.key}`,
+      label: slice.label,
+      amount: slice.total,
+      pct: (slice.total / safePool) * 100,
+      count: slice.count,
       depth: 1 as const,
-      color: cat.color,
-      categoryKey: cat.key,
-      slice: cat,
-      children: merchantNodes,
+      color: slice.color,
+      groupKey: slice.key,
+      slice,
+      children: subNodes,
     }
   })
 
   if (analysis.remaining > 0) {
     nodes.push({
-      id: "remaining",
+      id: `remaining:${lens}`,
       label: "Still yours",
       amount: analysis.remaining,
       pct: (analysis.remaining / safePool) * 100,
       count: analysis.residual.length,
       depth: 1 as const,
       color: "#1C6B43",
-      categoryKey: "remaining",
+      groupKey: "remaining",
       children: analysis.residual.map((r, i) => ({
-        id: `res:${i}`,
+        id: `res:${lens}:${i}`,
         label: r.label.slice(0, 26),
         amount: r.amount,
         pct: (r.amount / safePool) * 100,
         count: 1,
         depth: 2 as const,
         color: "#1C6B43",
-        categoryKey: "remaining",
+        groupKey: "remaining",
         children: [],
       })),
     })
@@ -272,8 +279,8 @@ function collectExpandableIds(nodes: MindNode[], out: string[] = []): string[] {
   return out
 }
 
-export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }: Props) {
-  const topNodes = useMemo(() => buildCategoryTrees(analysis), [analysis])
+export default function SpendingMindMapLedger({ analysis, lens, exact, onSelectSlice }: Props) {
+  const topNodes = useMemo(() => buildTreesForLens(analysis, lens), [analysis, lens])
   const allExpandable = useMemo(() => collectExpandableIds(topNodes), [topNodes])
 
   const [expanded, setExpanded] = useState<Set<string>>(() => {
@@ -286,6 +293,8 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
+  const [tiltEnabled, setTiltEnabled] = useState(true)
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
   const dragStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 })
 
   const { positioned, width, height } = useMemo(
@@ -307,7 +316,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
       const share = Math.max(0, node.amount) / totalShown
       const h = Math.max(12, share * tankH)
       out.push({
-        key: node.categoryKey,
+        key: node.groupKey,
         label: node.label,
         amount: node.amount,
         pct: node.pct,
@@ -315,7 +324,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
         y: cursorY,
         h,
         anchorY: cursorY + h / 2 - TANK_DY * 0.5,
-        isRemaining: node.categoryKey === "remaining",
+        isRemaining: node.groupKey === "remaining",
         slice: node.slice,
       })
       cursorY += h
@@ -346,6 +355,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
   const resetView = () => {
     setZoom(0.82)
     setOffset({ x: 0, y: 0 })
+    setTilt({ rx: 0, ry: 0 })
   }
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -355,11 +365,22 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
   }
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (tiltEnabled && !dragging) {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const nx = (e.clientX - rect.left) / rect.width - 0.5
+      const ny = (e.clientY - rect.top) / rect.height - 0.5
+      setTilt({ rx: +(ny * -6).toFixed(2), ry: +(nx * 8).toFixed(2) })
+    }
     if (!dragging) return
     setOffset({
       x: dragStart.current.ox + (e.clientX - dragStart.current.x),
       y: dragStart.current.oy + (e.clientY - dragStart.current.y),
     })
+  }
+
+  const onPointerLeave = () => {
+    setDragging(false)
+    setTilt({ rx: 0, ry: 0 })
   }
 
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
@@ -376,14 +397,25 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
       <div className="fl-mindmap-frame">
         <div className="fl-mindmap-bar">
           <div className="fl-mindmap-title">
-            <p className="eyebrow">Money-Map</p>
+            <p className="eyebrow">Money-Map · By {lens}</p>
             <span>
               {activeBand
                 ? `${activeBand.label} · ${moneyLabel(activeBand.amount, activeBand.pct, exact)} (${activeBand.pct.toFixed(1)}% of pool)`
-                : "Pool tank drains directly into mini category tanks → expandable ledger slips"}
+                : "Pool tank drains directly into mini tanks → expandable ledger slips"}
             </span>
           </div>
           <div className="fl-mindmap-actions">
+            <button
+              type="button"
+              className={tiltEnabled ? "is-on" : ""}
+              aria-pressed={tiltEnabled}
+              onClick={() => {
+                setTiltEnabled((t) => !t)
+                setTilt({ rx: 0, ry: 0 })
+              }}
+            >
+              3D {tiltEnabled ? "on" : "off"}
+            </button>
             <button type="button" onClick={toggleAll}>
               {allExpanded ? "Collapse" : "Expand all"}
             </button>
@@ -395,10 +427,11 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
 
         <div
           className={`fl-mindmap-canvas ${dragging ? "is-dragging" : ""}`}
+          style={{ perspective: "1200px" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={() => setDragging(false)}
-          onPointerLeave={() => setDragging(false)}
+          onPointerLeave={onPointerLeave}
           onWheel={onWheel}
         >
           <div
@@ -406,12 +439,13 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
             style={{
               width,
               height,
-              transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
-              transformOrigin: "0 0",
+              transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotateX(${tiltEnabled ? tilt.rx : 0}deg) rotateY(${tiltEnabled ? tilt.ry : 0}deg)`,
+              transformOrigin: "center center",
+              transformStyle: "preserve-3d",
+              transition: dragging ? "none" : "transform 160ms ease-out",
             }}
           >
             <svg width={width} height={height} className="fl-mindmap-links" style={{ pointerEvents: "auto" }} aria-label="Money-Map pool tank and pipes">
-              {/* Tank header */}
               <text
                 x={TANK_X_L}
                 y={tankYTop - TANK_DY - 26}
@@ -434,7 +468,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 {moneyLabel(analysis.pool, 100, exact)}
               </text>
 
-              {/* Back + Left walls */}
               <polygon
                 points={`${TANK_X_L + TANK_DX},${tankYTop - TANK_DY} ${TANK_X_R + TANK_DX},${tankYTop - TANK_DY} ${TANK_X_R + TANK_DX},${tankYBot - TANK_DY} ${TANK_X_L + TANK_DX},${tankYBot - TANK_DY}`}
                 fill="#EDE6D8"
@@ -452,7 +485,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 fill="#D9CFBC"
               />
 
-              {/* Stratified clickable bands */}
               {tankBands.map((band) => {
                 const isActive = activeKey === band.key
                 const dimmed = activeKey !== null && !isActive
@@ -506,7 +538,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 )
               })}
 
-              {/* Isometric wireframe */}
               <rect
                 x={TANK_X_L}
                 y={tankYTop}
@@ -522,7 +553,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
               <line x1={TANK_X_L + TANK_DX} y1={tankYTop - TANK_DY} x2={TANK_X_R + TANK_DX} y2={tankYTop - TANK_DY} stroke="#14130F" strokeWidth="1.1" />
               <line x1={TANK_X_R + TANK_DX} y1={tankYTop - TANK_DY} x2={TANK_X_R + TANK_DX} y2={tankYBot - TANK_DY} stroke="#14130F" strokeWidth="1.1" />
 
-              {/* Scale ticks */}
               {[0, 25, 50, 75, 100].map((mark) => {
                 const gy = tankYBot - (mark / 100) * tankH
                 return (
@@ -553,18 +583,17 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 {remainPct.toFixed(1)}% still yours
               </text>
 
-              {/* Level-1 Pipes directly from each Tank Band -> Mini Category Tank */}
               {positioned
                 .filter((p) => !p.parent)
                 .map((pos) => {
-                  const band = bandByKey.get(pos.node.categoryKey)
+                  const band = bandByKey.get(pos.node.groupKey)
                   if (!band) return null
                   const x1 = TANK_PIPE_X
                   const y1 = band.anchorY
                   const x2 = pos.x
                   const y2 = pos.y + pos.h / 2
                   const mx = (x1 + x2) / 2
-                  const active = activeKey === pos.node.categoryKey
+                  const active = activeKey === pos.node.groupKey
                   const dimmed = activeKey !== null && !active
                   const sw = Math.max(1.5, Math.min(5, (pos.node.pct / 35) * 4))
                   return (
@@ -580,7 +609,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                   )
                 })}
 
-              {/* Deeper Tree Pipes (Mini Tank -> Counterparty Slip -> Txn Slip) */}
               {positioned
                 .filter((p) => p.parent)
                 .map((pos) => {
@@ -590,7 +618,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                   const x2 = pos.x
                   const y2 = pos.y + pos.h / 2
                   const mx = (x1 + x2) / 2
-                  const active = activeKey === pos.node.categoryKey
+                  const active = activeKey === pos.node.groupKey
                   const dimmed = activeKey !== null && !active
                   const sw = Math.max(1.2, Math.min(3.4, (pos.node.pct / 30) * 2.8))
                   return (
@@ -607,12 +635,11 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 })}
             </svg>
 
-            {/* Level 1 = Mini-Tank Nodes · Level 2–3 = Compact Ledger Slips */}
             {positioned.map((pos) => {
               const { node } = pos
               const hasKids = node.children.length > 0
               const isOpen = expanded.has(node.id)
-              const isActive = activeKey === node.categoryKey
+              const isActive = activeKey === node.groupKey
               const dimmed = activeKey !== null && !isActive
               const isTankNode = node.depth === 1
 
@@ -626,15 +653,16 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                     width: pos.w,
                     height: pos.h,
                     borderLeftColor: isTankNode ? undefined : node.color,
+                    transform: isActive && tiltEnabled ? "translateZ(18px)" : "translateZ(0px)",
                   }}
-                  onMouseEnter={() => setActiveKey(node.categoryKey)}
+                  onMouseEnter={() => setActiveKey(node.groupKey)}
                   onMouseLeave={() => setActiveKey(null)}
                 >
                   <button
                     type="button"
                     className={`fl-node-body ${isTankNode ? "is-tank-body" : ""}`}
                     onClick={() => {
-                      setActiveKey(node.categoryKey)
+                      setActiveKey(node.groupKey)
                       if (node.slice) onSelectSlice(node.slice)
                       else if (hasKids) toggleExpand(node.id)
                     }}
