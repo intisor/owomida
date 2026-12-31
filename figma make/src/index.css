@@ -3544,3 +3544,167 @@
 .hero-cta {
   flex-wrap: wrap;
 }
+
+/* Money-Map mini isometric tank nodes */
+.fl-node.is-tank-node {
+  border-left-width: 1px;
+  border-color: var(--rule-strong);
+  background: var(--paper);
+}
+
+.fl-node.is-tank-node.is-active {
+  border-color: var(--ink);
+  background: #fbf8f0;
+}
+
+.fl-node-body.is-tank-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 8px;
+}
+
+.mm-mini-tank {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.fl-node-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+/* APK-first Tracker card */
+.fl-apk-card {
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper-2);
+  padding: 20px;
+  margin-bottom: 36px;
+}
+
+.fl-apk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fl-apk-top h3 {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.fl-apk-lede {
+  max-width: 52ch;
+  margin-top: 8px;
+  color: var(--ink-60);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.fl-apk-cta {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
+.fl-apk-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+@media (max-width: 640px) {
+  .fl-apk-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fl-apk-steps span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--brick);
+  margin-bottom: 4px;
+}
+
+.fl-apk-steps b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.fl-apk-steps small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-60);
+}
+
+.fl-privacy-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--ledger);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.fl-privacy-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--ledger);
+  border-radius: 2px;
+  color: var(--ledger);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.fl-privacy-strip p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.fl-privacy-strip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.fl-cash-details {
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  margin-bottom: 28px;
+}
+
+.fl-cash-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-60);
+  margin-bottom: 12px;
+}
+
+.fl-cash-details summary:hover {
+  color: var(--ink);
+}

@@ -86,7 +86,16 @@ export default function FinanceTrackerLedger({
         </div>
         <div className="stat">
           <span>Savings rate</span>
-          <strong style={{ color: stats.savingsRate >= 15 ? "var(--ledger)" : stats.savingsRate < 0 ? "var(--brick)" : "var(--ink)" }}>
+          <strong
+            style={{
+              color:
+                stats.savingsRate >= 15
+                  ? "var(--ledger)"
+                  : stats.savingsRate < 0
+                    ? "var(--brick)"
+                    : "var(--ink)",
+            }}
+          >
             {stats.savingsRate.toFixed(0)}%
           </strong>
         </div>
@@ -96,76 +105,61 @@ export default function FinanceTrackerLedger({
         </div>
       </div>
 
-      {/* Quick-add entry form inside a paper-2 well */}
-      <form className="fl-tracker-form" onSubmit={handleSubmit}>
-        <div className="fl-tracker-form-head">
-          <div className="section-kicker" style={{ marginBottom: 0 }}>
-            <span>Log</span>
-            Manual cash or transfer ·{" "}
-            <a href="/downloads/owomida.apk" download="owomida.apk" className="fl-text-btn">
-              Get Android alert listener APK (43 KB)
-            </a>
+      {/* Hero: Frictionless Android Alert Listener APK (NOT manual logging homework) */}
+      <div className="fl-apk-card">
+        <div className="fl-apk-top">
+          <div>
+            <p className="eyebrow">Automatic tracking · Android APK</p>
+            <h3>Stop logging expenses by hand.</h3>
+            <p className="fl-apk-lede">
+              Install the 43 KB Owomida Android listener. It catches bank debit and credit
+              alerts as they arrive and stores them locally in SQLite WAL — zero typing,
+              zero BVN, zero cloud upload.
+            </p>
           </div>
-          <div className="fl-kind-switch" role="group" aria-label="Entry type">
-            <button
-              type="button"
-              className={kind === "expense" ? "active is-expense" : ""}
-              onClick={() => setKind("expense")}
-            >
-              Expense
-            </button>
-            <button
-              type="button"
-              className={kind === "income" ? "active is-income" : ""}
-              onClick={() => setKind("income")}
-            >
-              Income
-            </button>
+          <a
+            href="/downloads/owomida.apk"
+            download="owomida.apk"
+            className="primary-button fl-apk-cta"
+          >
+            Download APK (43 KB)
+          </a>
+        </div>
+
+        <div className="fl-apk-steps">
+          <div>
+            <span>01</span>
+            <b>Install the APK</b>
+            <small>Tiny native Kotlin listener signed for clean in-place updates.</small>
+          </div>
+          <div>
+            <span>02</span>
+            <b>Allow notification access</b>
+            <small>Android asks once so the service can read incoming bank alert banners.</small>
+          </div>
+          <div>
+            <span>03</span>
+            <b>Forget about it</b>
+            <small>Debits and credits log themselves into your ledger while you live your life.</small>
           </div>
         </div>
 
-        <div className="fl-tracker-inputs">
-          <input
-            type="number"
-            min="1"
-            step="any"
-            required
-            placeholder="Amount (₦)"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="fl-input fl-input-mono"
-          />
-          <input
-            type="text"
-            placeholder="e.g. Akara, Bolt to Ikeja, freelance credit"
-            value={desc}
-            onChange={(e) => setDesc(e.target.value)}
-            className="fl-input"
-          />
-          {kind === "expense" && (
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="fl-input"
-            >
-              {CAT_OPTIONS.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          )}
-          <button type="submit" className="fl-submit-btn">
-            Add row
-          </button>
+        <div className="fl-privacy-strip">
+          <span className="fl-privacy-badge">STRICT REDACTION</span>
+          <p>
+            <strong>Non-bank alerts are ignored and redacted immediately.</strong> Any
+            notification or SMS that is not a bank debit/credit alert — including{" "}
+            <mark className="marker">OTPs, 2FA codes,</mark> login pins, WhatsApp messages,
+            and promos — is dropped in memory before anything ever touches local storage.
+          </p>
         </div>
-      </form>
+      </div>
 
       {/* Budget Caps on 1px Ledger Rules */}
       <div className="fl-tracker-block">
         <div className="section-title">
           <p className="eyebrow">Monthly category caps</p>
-          <span>Click a row to set a limit</span>
+          <span>Tracked against statement &amp; alert totals</span>
         </div>
         <div className="fl-budget-list">
           {analysis.categories.slice(0, 8).map((cat) => {
@@ -230,17 +224,75 @@ export default function FinanceTrackerLedger({
         </div>
       </div>
 
-      {/* Manual Entries Ledger */}
-      <div className="fl-tracker-block">
-        <div className="section-title">
-          <p className="eyebrow">Manual entries ({manualTxns.length})</p>
-          <span>Stored in localStorage only</span>
-        </div>
-        {manualTxns.length === 0 ? (
-          <p className="fl-empty-note">
-            No manual entries logged yet. Cash expenses and off-statement income added above merge straight into the mind map, tank, and river.
-          </p>
-        ) : (
+      {/* Optional collapsed cash-only entry so manual logging stays out of the way */}
+      <details className="fl-cash-details" open={manualTxns.length > 0}>
+        <summary>
+          + Add an off-alert cash expense (optional)
+          {manualTxns.length > 0 ? ` · ${manualTxns.length} logged` : ""}
+        </summary>
+
+        <form className="fl-tracker-form" onSubmit={handleSubmit}>
+          <div className="fl-tracker-form-head">
+            <div className="section-kicker" style={{ marginBottom: 0 }}>
+              <span>Cash</span>
+              Saved locally in this browser only
+            </div>
+            <div className="fl-kind-switch" role="group" aria-label="Entry type">
+              <button
+                type="button"
+                className={kind === "expense" ? "active is-expense" : ""}
+                onClick={() => setKind("expense")}
+              >
+                Expense
+              </button>
+              <button
+                type="button"
+                className={kind === "income" ? "active is-income" : ""}
+                onClick={() => setKind("income")}
+              >
+                Income
+              </button>
+            </div>
+          </div>
+
+          <div className="fl-tracker-inputs">
+            <input
+              type="number"
+              min="1"
+              step="any"
+              required
+              placeholder="Amount (₦)"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="fl-input fl-input-mono"
+            />
+            <input
+              type="text"
+              placeholder="e.g. Cash akara, bus fare"
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              className="fl-input"
+            />
+            {kind === "expense" && (
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="fl-input"
+              >
+                {CAT_OPTIONS.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button type="submit" className="fl-submit-btn">
+              Add row
+            </button>
+          </div>
+        </form>
+
+        {manualTxns.length > 0 && (
           <div className="fl-manual-list">
             {manualTxns.map((t) => (
               <div className="fl-manual-row" key={t.id}>
@@ -264,7 +316,7 @@ export default function FinanceTrackerLedger({
             ))}
           </div>
         )}
-      </div>
+      </details>
     </section>
   )
 }

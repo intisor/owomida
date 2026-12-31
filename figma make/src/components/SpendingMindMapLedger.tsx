@@ -19,6 +19,8 @@ interface PositionedNode {
   node: MindNode
   x: number
   y: number
+  w: number
+  h: number
   parent?: PositionedNode
 }
 
@@ -41,8 +43,10 @@ interface Props {
   onSelectSlice: (slice: Slice) => void
 }
 
-const NODE_W = 204
-const NODE_H = 52
+const CAT_NODE_W = 228
+const CAT_NODE_H = 66
+const SLIP_NODE_W = 198
+const SLIP_NODE_H = 50
 const COL_GAP = 62
 const ROW_GAP = 14
 
@@ -51,12 +55,69 @@ const TANK_X_L = 44
 const TANK_X_R = 176
 const TANK_DX = 28
 const TANK_DY = 20
-const TANK_PIPE_X = TANK_X_R + TANK_DX // right rear corner where outflow pipes attach
+const TANK_PIPE_X = TANK_X_R + TANK_DX
 
 function moneyLabel(kobo: Kobo, pct: number, exact: boolean): string {
   if (!exact) return `${pct.toFixed(1)}%`
   const rounded = fmtN(kobo)
   return rounded.endsWith(".00") ? rounded.slice(0, -3) : rounded
+}
+
+/** Mini isometric cuboid tank rendered inside each Level-1 category node. */
+function MiniTankIcon({ pct, color }: { pct: number; color: string }) {
+  // Perceptual scale so small 2–3% slices still show a legible fill sliver
+  const fillRatio = Math.max(0.08, Math.min(1, Math.sqrt(Math.max(0, pct) / 40)))
+  const xL = 3
+  const xR = 25
+  const yTop = 10
+  const tankH = 34
+  const yBot = yTop + tankH
+  const dx = 8
+  const dy = 6
+  const fillH = tankH * fillRatio
+  const fillY = yBot - fillH
+
+  return (
+    <svg
+      width="37"
+      height="48"
+      viewBox="0 0 37 48"
+      className="mm-mini-tank"
+      aria-hidden="true"
+    >
+      {/* Back + Left walls */}
+      <polygon
+        points={`${xL + dx},${yTop - dy} ${xR + dx},${yTop - dy} ${xR + dx},${yBot - dy} ${xL + dx},${yBot - dy}`}
+        fill="#EDE6D8"
+        stroke="#BDB29C"
+        strokeWidth="0.7"
+      />
+      <polygon
+        points={`${xL},${yTop} ${xL + dx},${yTop - dy} ${xL + dx},${yBot - dy} ${xL},${yBot}`}
+        fill="#E3DAC8"
+        stroke="#BDB29C"
+        strokeWidth="0.7"
+      />
+      {/* Proportional liquid fill */}
+      <rect x={xL} y={fillY} width={xR - xL} height={fillH} fill={color} />
+      <polygon
+        points={`${xR},${fillY} ${xR + dx},${fillY - dy} ${xR + dx},${yBot - dy} ${xR},${yBot}`}
+        fill={color}
+        fillOpacity="0.8"
+      />
+      <polygon
+        points={`${xL},${fillY} ${xL + dx},${fillY - dy} ${xR + dx},${fillY - dy} ${xR},${fillY}`}
+        fill={color}
+        fillOpacity="0.62"
+      />
+      {/* Crisp ink wireframe */}
+      <rect x={xL} y={yTop} width={xR - xL} height={tankH} fill="none" stroke="#14130F" strokeWidth="0.95" />
+      <line x1={xL} y1={yTop} x2={xL + dx} y2={yTop - dy} stroke="#14130F" strokeWidth="0.8" />
+      <line x1={xR} y1={yTop} x2={xR + dx} y2={yTop - dy} stroke="#14130F" strokeWidth="0.8" />
+      <line x1={xL + dx} y1={yTop - dy} x2={xR + dx} y2={yTop - dy} stroke="#14130F" strokeWidth="0.8" />
+      <line x1={xR + dx} y1={yTop - dy} x2={xR + dx} y2={yBot - dy} stroke="#14130F" strokeWidth="0.8" />
+    </svg>
+  )
 }
 
 function buildCategoryTrees(analysis: Analysis): MindNode[] {
@@ -160,34 +221,44 @@ function buildCategoryTrees(analysis: Analysis): MindNode[] {
 }
 
 function layoutMoneyMap(topNodes: MindNode[], expanded: Set<string>) {
-  const startX = TANK_PIPE_X + 74
+  const colX = [
+    TANK_PIPE_X + 74,
+    TANK_PIPE_X + 74 + CAT_NODE_W + COL_GAP,
+    TANK_PIPE_X + 74 + CAT_NODE_W + COL_GAP + SLIP_NODE_W + COL_GAP,
+  ]
   let leafY = 0
   const positioned: PositionedNode[] = []
 
-  const place = (node: MindNode, depth: number, parent?: PositionedNode): PositionedNode => {
-    const x = startX + (depth - 1) * (NODE_W + COL_GAP)
+  const place = (node: MindNode, depth: 1 | 2 | 3, parent?: PositionedNode): PositionedNode => {
+    const x = colX[depth - 1]
+    const w = depth === 1 ? CAT_NODE_W : SLIP_NODE_W
+    const h = depth === 1 ? CAT_NODE_H : SLIP_NODE_H
     const isOpen = expanded.has(node.id)
     const kids = isOpen ? node.children : []
 
     if (kids.length === 0) {
-      const y = 34 + leafY * (NODE_H + ROW_GAP)
+      const y = 30 + leafY * (h + ROW_GAP)
       leafY += 1
-      const pos: PositionedNode = { node, x, y, parent }
+      const pos: PositionedNode = { node, x, y, w, h, parent }
       positioned.push(pos)
       return pos
     }
 
-    const self: PositionedNode = { node, x, y: 0, parent }
-    const childPositions = kids.map((c) => place(c, depth + 1, self))
-    self.y = (childPositions[0].y + childPositions[childPositions.length - 1].y) / 2
+    const self: PositionedNode = { node, x, y: 0, w, h, parent }
+    const childPositions = kids.map((c) => place(c, Math.min(3, depth + 1) as 2 | 3, self))
+    const firstCenter = childPositions[0].y + childPositions[0].h / 2
+    const lastCenter =
+      childPositions[childPositions.length - 1].y +
+      childPositions[childPositions.length - 1].h / 2
+    self.y = (firstCenter + lastCenter) / 2 - h / 2
     positioned.push(self)
     return self
   }
 
   for (const n of topNodes) place(n, 1)
 
-  const height = Math.max(460, ...positioned.map((p) => p.y + NODE_H + 54))
-  const width = Math.max(820, ...positioned.map((p) => p.x + NODE_W + 76))
+  const height = Math.max(520, ...positioned.map((p) => p.y + p.h + 56))
+  const width = Math.max(860, ...positioned.map((p) => p.x + p.w + 76))
   return { positioned, width, height }
 }
 
@@ -211,7 +282,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
     return init
   })
   const [activeKey, setActiveKey] = useState<string | null>(null)
-  const [zoom, setZoom] = useState(0.84)
+  const [zoom, setZoom] = useState(0.82)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -222,14 +293,12 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
     [topNodes, expanded],
   )
 
-  // Center the unified isometric tank vertically beside the expanded branches
-  const tankH = Math.min(340, Math.max(250, height - 120))
+  const tankH = Math.min(360, Math.max(260, height - 130))
   const tankYTop = Math.round((height - tankH) / 2) + 8
   const tankYBot = tankYTop + tankH
 
   const tankBands = useMemo<TankBand[]>(() => {
     const safePool = Math.max(1, analysis.pool)
-    // Stack top-to-bottom matching the exact category node order (largest outflow at top, Still yours at bottom!)
     const out: TankBand[] = []
     let cursorY = tankYTop
     const totalShown = topNodes.reduce((s, n) => s + Math.max(0, n.amount), 0) || safePool
@@ -275,7 +344,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
   }
 
   const resetView = () => {
-    setZoom(0.84)
+    setZoom(0.82)
     setOffset({ x: 0, y: 0 })
   }
 
@@ -311,7 +380,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
             <span>
               {activeBand
                 ? `${activeBand.label} · ${moneyLabel(activeBand.amount, activeBand.pct, exact)} (${activeBand.pct.toFixed(1)}% of pool)`
-                : "Pipes drain straight from the tank into expandable branches"}
+                : "Pool tank drains directly into mini category tanks → expandable ledger slips"}
             </span>
           </div>
           <div className="fl-mindmap-actions">
@@ -341,9 +410,8 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
               transformOrigin: "0 0",
             }}
           >
-            {/* Unified Tank + All Pipe Connectors in one SVG layer */}
-            <svg width={width} height={height} className="fl-mindmap-links" style={{ pointerEvents: "auto" }} aria-label="Money-Map tank and connectors">
-              {/* Tank label header */}
+            <svg width={width} height={height} className="fl-mindmap-links" style={{ pointerEvents: "auto" }} aria-label="Money-Map pool tank and pipes">
+              {/* Tank header */}
               <text
                 x={TANK_X_L}
                 y={tankYTop - TANK_DY - 26}
@@ -384,7 +452,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 fill="#D9CFBC"
               />
 
-              {/* Stratified clickable liquid bands */}
+              {/* Stratified clickable bands */}
               {tankBands.map((band) => {
                 const isActive = activeKey === band.key
                 const dimmed = activeKey !== null && !isActive
@@ -426,7 +494,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                         fillOpacity="0.7"
                       />
                     )}
-                    {/* Right-side nozzle dot where the branch pipe emerges */}
                     <circle
                       cx={TANK_PIPE_X}
                       cy={band.anchorY}
@@ -439,7 +506,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 )
               })}
 
-              {/* Isometric glass frame */}
+              {/* Isometric wireframe */}
               <rect
                 x={TANK_X_L}
                 y={tankYTop}
@@ -475,7 +542,6 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 )
               })}
 
-              {/* Tank bottom caption */}
               <text
                 x={TANK_X_L}
                 y={tankYBot + 18}
@@ -487,7 +553,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 {remainPct.toFixed(1)}% still yours
               </text>
 
-              {/* Level-1 Pipes directly from each Tank Band -> Category Node */}
+              {/* Level-1 Pipes directly from each Tank Band -> Mini Category Tank */}
               {positioned
                 .filter((p) => !p.parent)
                 .map((pos) => {
@@ -496,7 +562,7 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                   const x1 = TANK_PIPE_X
                   const y1 = band.anchorY
                   const x2 = pos.x
-                  const y2 = pos.y + NODE_H / 2
+                  const y2 = pos.y + pos.h / 2
                   const mx = (x1 + x2) / 2
                   const active = activeKey === pos.node.categoryKey
                   const dimmed = activeKey !== null && !active
@@ -514,15 +580,15 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                   )
                 })}
 
-              {/* Deeper Tree Pipes (Category -> Counterparty -> Transaction) */}
+              {/* Deeper Tree Pipes (Mini Tank -> Counterparty Slip -> Txn Slip) */}
               {positioned
                 .filter((p) => p.parent)
                 .map((pos) => {
                   const parent = pos.parent!
-                  const x1 = parent.x + NODE_W
-                  const y1 = parent.y + NODE_H / 2
+                  const x1 = parent.x + parent.w
+                  const y1 = parent.y + parent.h / 2
                   const x2 = pos.x
-                  const y2 = pos.y + NODE_H / 2
+                  const y2 = pos.y + pos.h / 2
                   const mx = (x1 + x2) / 2
                   const active = activeKey === pos.node.categoryKey
                   const dimmed = activeKey !== null && !active
@@ -541,41 +607,45 @@ export default function SpendingMindMapLedger({ analysis, exact, onSelectSlice }
                 })}
             </svg>
 
-            {/* Interactive Branch Nodes */}
+            {/* Level 1 = Mini-Tank Nodes · Level 2–3 = Compact Ledger Slips */}
             {positioned.map((pos) => {
               const { node } = pos
               const hasKids = node.children.length > 0
               const isOpen = expanded.has(node.id)
               const isActive = activeKey === node.categoryKey
               const dimmed = activeKey !== null && !isActive
+              const isTankNode = node.depth === 1
 
               return (
                 <div
                   key={node.id}
-                  className={`fl-node depth-${node.depth} ${isActive ? "is-active" : ""} ${dimmed ? "is-dimmed" : ""}`}
+                  className={`fl-node depth-${node.depth} ${isTankNode ? "is-tank-node" : ""} ${isActive ? "is-active" : ""} ${dimmed ? "is-dimmed" : ""}`}
                   style={{
                     left: pos.x,
                     top: pos.y,
-                    width: NODE_W,
-                    height: NODE_H,
-                    borderLeftColor: node.color,
+                    width: pos.w,
+                    height: pos.h,
+                    borderLeftColor: isTankNode ? undefined : node.color,
                   }}
                   onMouseEnter={() => setActiveKey(node.categoryKey)}
                   onMouseLeave={() => setActiveKey(null)}
                 >
                   <button
                     type="button"
-                    className="fl-node-body"
+                    className={`fl-node-body ${isTankNode ? "is-tank-body" : ""}`}
                     onClick={() => {
                       setActiveKey(node.categoryKey)
                       if (node.slice) onSelectSlice(node.slice)
                       else if (hasKids) toggleExpand(node.id)
                     }}
                   >
-                    <span className="fl-node-label">{node.label}</span>
-                    <span className="fl-node-meta">
-                      <strong>{moneyLabel(node.amount, node.pct, exact)}</strong>
-                      <span>· {node.pct.toFixed(0)}%</span>
+                    {isTankNode && <MiniTankIcon pct={node.pct} color={node.color} />}
+                    <span className="fl-node-text">
+                      <span className="fl-node-label">{node.label}</span>
+                      <span className="fl-node-meta">
+                        <strong>{moneyLabel(node.amount, node.pct, exact)}</strong>
+                        <span>· {node.pct.toFixed(0)}%</span>
+                      </span>
                     </span>
                   </button>
 
