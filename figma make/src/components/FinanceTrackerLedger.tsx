@@ -101,7 +101,10 @@ export default function FinanceTrackerLedger({
         <div className="fl-tracker-form-head">
           <div className="section-kicker" style={{ marginBottom: 0 }}>
             <span>Log</span>
-            Manual cash or transfer (saved on device)
+            Manual cash or transfer ·{" "}
+            <a href="/downloads/owomida.apk" download="owomida.apk" className="fl-text-btn">
+              Get Android alert listener APK (43 KB)
+            </a>
           </div>
           <div className="fl-kind-switch" role="group" aria-label="Entry type">
             <button

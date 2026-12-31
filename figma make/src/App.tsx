@@ -238,6 +238,13 @@ function Landing({
             <button className="primary-button" onClick={onEnter}>
               See a real month <ArrowIcon />
             </button>
+            <a
+              className="apk-link"
+              href="/downloads/owomida.apk"
+              download="owomida.apk"
+            >
+              Android APK (43 KB)
+            </a>
             <p>
               <span className="live-dot" /> {month.meta.title} ·{" "}
               {month.meta.sources.map((source) => source.bank).join(" + ")}
@@ -2589,7 +2596,7 @@ function Report({
             className={mode === "mindmap" ? "active" : ""}
             onClick={() => setMode("mindmap")}
           >
-            Mind map
+            Money-Map
           </button>
           <button
             className={mode === "tracker" ? "active" : ""}
