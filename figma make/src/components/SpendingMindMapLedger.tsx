@@ -42,6 +42,7 @@ interface TankBand {
 interface Props {
   analysis: Analysis
   lens: MoneyMapLens
+  onLensChange: (lens: MoneyMapLens) => void
   exact: boolean
   onSelectSlice: (slice: Slice) => void
 }
@@ -279,7 +280,7 @@ function collectExpandableIds(nodes: MindNode[], out: string[] = []): string[] {
   return out
 }
 
-export default function SpendingMindMapLedger({ analysis, lens, exact, onSelectSlice }: Props) {
+export default function SpendingMindMapLedger({ analysis, lens, onLensChange, exact, onSelectSlice }: Props) {
   const topNodes = useMemo(() => buildTreesForLens(analysis, lens), [analysis, lens])
   const allExpandable = useMemo(() => collectExpandableIds(topNodes), [topNodes])
 
@@ -397,11 +398,25 @@ export default function SpendingMindMapLedger({ analysis, lens, exact, onSelectS
       <div className="fl-mindmap-frame">
         <div className="fl-mindmap-bar">
           <div className="fl-mindmap-title">
-            <p className="eyebrow">Money-Map · By {lens}</p>
-            <span>
+            <p className="eyebrow">Money-Map</p>
+            <div className="fl-lens-inline" role="tablist" aria-label="Money-Map lens">
+              {(["category", "hour", "person"] as MoneyMapLens[]).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={lens === item}
+                  className={lens === item ? "active" : ""}
+                  onClick={() => onLensChange(item)}
+                >
+                  By {item}
+                </button>
+              ))}
+            </div>
+            <span className="fl-mindmap-hint">
               {activeBand
                 ? `${activeBand.label} · ${moneyLabel(activeBand.amount, activeBand.pct, exact)} (${activeBand.pct.toFixed(1)}% of pool)`
-                : "Pool tank drains directly into mini tanks → expandable ledger slips"}
+                : "Hover any tank or pipe to isolate · click for evidence"}
             </span>
           </div>
           <div className="fl-mindmap-actions">

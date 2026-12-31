@@ -2600,20 +2600,6 @@ function Report({
           </button>
         </nav>
 
-        {mode === "moneymap" && (
-          <nav className="lens-tabs" aria-label="Money-Map lens">
-            {(["category", "hour", "person"] as Lens[]).map((item) => (
-              <button
-                key={item}
-                className={lens === item ? "active" : ""}
-                onClick={() => setLens(item)}
-              >
-                By {item}
-              </button>
-            ))}
-          </nav>
-        )}
-
         <div className="source-row">
           {month.meta.sources.map((source) => (
             <span key={source.bank}><i /> {source.bank} {source.rows} {source.rows === 1 ? "row" : "rows"}</span>
@@ -2621,19 +2607,20 @@ function Report({
           <span>{month.meta.period}</span>
         </div>
 
-        <div className="stamp rise">
-          <span>{month.verdict.label}</span>
-          <h1>{month.verdict.sentence}</h1>
-        </div>
-
-        <StatTrio report />
-
-        {mode === "moneymap" && (
+        {mode === "moneymap" ? (
           <>
+            <div className="stamp rise">
+              <span>{month.verdict.label}</span>
+              <h1>{month.verdict.sentence}</h1>
+            </div>
+
+            <StatTrio report />
+
             <SpendingMindMapLedger
               key={lens}
               analysis={session.analysis}
               lens={lens}
+              onLensChange={setLens}
               exact={exact}
               onSelectSlice={(slice) =>
                 setSelected({
@@ -2653,10 +2640,106 @@ function Report({
             {lens === "category" && <LeakCompare />}
 
             {!isParsed && <MultiMonthCascade exact={exact} />}
-          </>
-        )}
 
-        {mode === "tracker" && (
+            <section className="remaining">
+              <div>
+                <p className="eyebrow">Still yours</p>
+                <strong>{exact ? month.totals.remaining.text : `${month.totals.remainingShare.toFixed(1)}%`}</strong>
+                <span>{month.totals.remainingShare.toFixed(1)}% of the pool</span>
+              </div>
+              <div className="residual-list">
+                {month.residual.map((item) => (
+                  <p key={item.label}><span>{item.label}</span><b>{item.text}</b></p>
+                ))}
+              </div>
+            </section>
+
+            <section className="insights report-section">
+              <div className="section-title">
+                <p className="eyebrow">What the numbers say</p>
+                <span>Behaviour, not blame</span>
+              </div>
+              <div className="insight-grid">
+                <article>
+                  <span>01 / FREQUENCY</span>
+                  <h3><mark>{month.behaviour.micro.count} purchases under ₦5,000</mark></h3>
+                  <p>Quietly took {month.behaviour.micro.pct}% of everything you spent.</p>
+                </article>
+                <article>
+                  <span>02 / AFTER DARK</span>
+                  <h3>{month.behaviour.lateNight.count} late-night payments</h3>
+                  <p>{month.behaviour.lateNight.text} left between 9pm and 5am.</p>
+                </article>
+                <article>
+                  <span>03 / FALSE INCOME</span>
+                  <h3>
+                    {month.behaviour.selfTransfer.count === 1
+                      ? "One loop, removed"
+                      : `${month.behaviour.selfTransfer.count} loops, removed`}
+                  </h3>
+                  <p>{month.behaviour.selfTransfer.text} of self-transfer was cancelled.</p>
+                </article>
+                <article>
+                  <span>04 / FRICTION</span>
+                  <h3>{month.behaviour.charges.count} bank charges</h3>
+                  <p>{month.behaviour.charges.text} left without buying anything.</p>
+                </article>
+              </div>
+            </section>
+
+            <section className="people report-section">
+              <div className="section-title">
+                <p className="eyebrow">Where your money lives</p>
+                <span>Top counterparties</span>
+              </div>
+              <div className="ledger-list">
+                {month.people.slice(0, 4).map((person) => (
+                  <button
+                    key={person.rank}
+                    onClick={() =>
+                      setSelected({
+                        label: person.label,
+                        text: exact ? person.text : `${person.share}%`,
+                        count: person.count,
+                        share: person.share,
+                        color: "#3D6B80",
+                        note: `${person.count} ${person.count === 1 ? "payment" : "payments"}`,
+                        kobo: person.kobo,
+                      })
+                    }
+                  >
+                    <span className="rank">{String(person.rank).padStart(2, "0")}</span>
+                    <span className="person-name">
+                      <b>{person.label}</b>
+                      <small>{person.count} {person.count === 1 ? "payment" : "payments"} · {person.share}% of spend</small>
+                    </span>
+                    <strong>{person.text}</strong>
+                  </button>
+                ))}
+                <button
+                  onClick={() =>
+                    setSelected({
+                      label: month.peopleTail.label,
+                      text: exact ? month.peopleTail.text : `${month.peopleTail.share}%`,
+                      count: month.peopleTail.count,
+                      share: month.peopleTail.share,
+                      color: "#55606E",
+                      note: `${month.peopleTail.count} smaller recipients`,
+                      kobo: month.peopleTail.kobo,
+                    })
+                  }
+                >
+                  <span className="rank">+</span>
+                  <span className="person-name">
+                    <b>{month.peopleTail.label}</b>
+                    <small>{month.peopleTail.share}% of spend</small>
+                  </span>
+                  <strong>{month.peopleTail.text}</strong>
+                </button>
+              </div>
+            </section>
+          </>
+        ) : (
           <FinanceTrackerLedger
             analysis={session.analysis}
             exact={exact}
@@ -2667,79 +2750,6 @@ function Report({
             onSetBudget={session.setBudget}
           />
         )}
-
-        <section className="remaining">
-          <div>
-            <p className="eyebrow">Still yours</p>
-            <strong>{exact ? month.totals.remaining.text : `${month.totals.remainingShare.toFixed(1)}%`}</strong>
-            <span>{month.totals.remainingShare.toFixed(1)}% of the pool</span>
-          </div>
-          <div className="residual-list">
-            {month.residual.map((item) => (
-              <p key={item.label}><span>{item.label}</span><b>{item.text}</b></p>
-            ))}
-          </div>
-        </section>
-
-        <section className="insights report-section">
-          <div className="section-title">
-            <p className="eyebrow">What the numbers say</p>
-            <span>Behaviour, not blame</span>
-          </div>
-          <div className="insight-grid">
-            <article>
-              <span>01 / FREQUENCY</span>
-              <h3><mark>{month.behaviour.micro.count} purchases under ₦5,000</mark></h3>
-              <p>Quietly took {month.behaviour.micro.pct}% of everything you spent.</p>
-            </article>
-            <article>
-              <span>02 / AFTER DARK</span>
-              <h3>{month.behaviour.lateNight.count} late-night payments</h3>
-              <p>{month.behaviour.lateNight.text} left between 9pm and 5am.</p>
-            </article>
-            <article>
-              <span>03 / FALSE INCOME</span>
-              <h3>
-                {month.behaviour.selfTransfer.count === 1
-                  ? "One loop, removed"
-                  : `${month.behaviour.selfTransfer.count} loops, removed`}
-              </h3>
-              <p>{month.behaviour.selfTransfer.text} of self-transfer was cancelled.</p>
-            </article>
-            <article>
-              <span>04 / FRICTION</span>
-              <h3>{month.behaviour.charges.count} bank charges</h3>
-              <p>{month.behaviour.charges.text} left without buying anything.</p>
-            </article>
-          </div>
-        </section>
-
-        <section className="people report-section">
-          <div className="section-title">
-            <p className="eyebrow">Where your money lives</p>
-            <span>Top counterparties</span>
-          </div>
-          <div className="ledger-list">
-            {month.people.slice(0, 4).map((person) => (
-              <button key={person.rank}>
-                <span className="rank">{String(person.rank).padStart(2, "0")}</span>
-                <span className="person-name">
-                  <b>{person.label}</b>
-                  <small>{person.count} {person.count === 1 ? "payment" : "payments"} · {person.share}% of spend</small>
-                </span>
-                <strong>{person.text}</strong>
-              </button>
-            ))}
-            <button>
-              <span className="rank">+</span>
-              <span className="person-name">
-                <b>{month.peopleTail.label}</b>
-                <small>{month.peopleTail.share}% of spend</small>
-              </span>
-              <strong>{month.peopleTail.text}</strong>
-            </button>
-          </div>
-        </section>
 
         <section className="checks report-section">
           <div className="section-title">

@@ -2973,26 +2973,38 @@
 .fl-mode-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
+  gap: 18px;
+  margin: 4px 0 0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .fl-mode-tabs button {
-  min-height: 32px;
-  padding: 0 13px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 6px;
+  position: relative;
+  min-height: 38px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--ink-60);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .fl-mode-tabs button.active {
-  border-color: var(--ink);
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+.fl-mode-tabs button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
   background: var(--ink);
-  color: var(--paper);
+  content: "";
 }
 
 .fl-mindmap-section {
@@ -3030,10 +3042,37 @@
 }
 
 .fl-mindmap-frame {
-  border: 1px solid var(--rule-strong);
-  border-radius: 10px;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
   background: var(--paper);
   overflow: hidden;
+}
+
+.fl-lens-inline {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.fl-lens-inline button {
+  padding: 3px 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-60);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.fl-lens-inline button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.fl-mindmap-hint {
+  color: var(--ink-60);
+  font-size: 11px;
 }
 
 .fl-mindmap-bar {
