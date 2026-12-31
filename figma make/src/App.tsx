@@ -7,8 +7,12 @@ import { useOwomida } from "./session";
 import type { IngestState } from "./session";
 import AiPanel from "./AiPanel";
 import PasswordPrompt from "./PasswordPrompt";
+import SpendingMindMapLedger from "./components/SpendingMindMapLedger";
+import FinanceTrackerLedger from "./components/FinanceTrackerLedger";
+import type { OwomidaSession } from "./session";
 
 type Lens = "category" | "hour" | "person";
+type ReportMode = "river" | "mindmap" | "tracker";
 type View = "landing" | "report";
 
 type RiverItem = {
@@ -2508,10 +2512,17 @@ function MoneyRoute({
   );
 }
 
-function Report({ onBack }: { onBack: () => void }) {
+function Report({
+  onBack,
+  session,
+}: {
+  onBack: () => void;
+  session: OwomidaSession;
+}) {
   const month = useMonth();
   const isParsed = useIsParsed();
   const [lens, setLens] = useState<Lens>("category");
+  const [mode, setMode] = useState<ReportMode>("river");
   const [exact, setExact] = useState(true);
   const [selected, setSelected] = useState<RiverItem | null>(null);
 
@@ -2567,21 +2578,44 @@ function Report({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-        <nav className="lens-tabs" aria-label="Report lens">
-          {(["category", "hour", "person"] as Lens[]).map((item) => (
-            <button
-              key={item}
-              className={lens === item ? "active" : ""}
-              onClick={() => setLens(item)}
-            >
-              By {item}
-            </button>
-          ))}
+        <nav className="fl-mode-tabs" aria-label="Workspace view">
+          <button
+            className={mode === "river" ? "active" : ""}
+            onClick={() => setMode("river")}
+          >
+            River &amp; tank
+          </button>
+          <button
+            className={mode === "mindmap" ? "active" : ""}
+            onClick={() => setMode("mindmap")}
+          >
+            Mind map
+          </button>
+          <button
+            className={mode === "tracker" ? "active" : ""}
+            onClick={() => setMode("tracker")}
+          >
+            Tracker &amp; budgets
+          </button>
         </nav>
+
+        {mode === "river" && (
+          <nav className="lens-tabs" aria-label="Report lens">
+            {(["category", "hour", "person"] as Lens[]).map((item) => (
+              <button
+                key={item}
+                className={lens === item ? "active" : ""}
+                onClick={() => setLens(item)}
+              >
+                By {item}
+              </button>
+            ))}
+          </nav>
+        )}
 
         <div className="source-row">
           {month.meta.sources.map((source) => (
-            <span key={source.bank}><i /> {source.bank} {source.rows} rows</span>
+            <span key={source.bank}><i /> {source.bank} {source.rows} {source.rows === 1 ? "row" : "rows"}</span>
           ))}
           <span>{month.meta.period}</span>
         </div>
@@ -2593,18 +2627,52 @@ function Report({ onBack }: { onBack: () => void }) {
 
         <StatTrio report />
 
-        <HundredStory items={items} onSelect={setSelected} />
+        {mode === "mindmap" && (
+          <SpendingMindMapLedger
+            analysis={session.analysis}
+            exact={exact}
+            onSelectSlice={(slice) =>
+              setSelected({
+                label: slice.label,
+                text: exact ? fmtN(slice.total) : `${slice.pct.toFixed(1)}%`,
+                count: slice.count,
+                share: Math.round(slice.pct * 10) / 10,
+                color: slice.color,
+                note: `${slice.count} ${slice.count === 1 ? "transaction" : "transactions"}`,
+                kobo: slice.total,
+              })
+            }
+          />
+        )}
 
-        {lens === "category" && <LeakCompare />}
+        {mode === "tracker" && (
+          <FinanceTrackerLedger
+            analysis={session.analysis}
+            exact={exact}
+            budgets={session.budgets}
+            manualTxns={session.manualTxns}
+            onAddManual={session.addManual}
+            onDeleteManual={session.deleteManual}
+            onSetBudget={session.setBudget}
+          />
+        )}
 
-        {!isParsed && <MultiMonthCascade exact={exact} />}
+        {mode === "river" && (
+          <>
+            <HundredStory items={items} onSelect={setSelected} />
 
-        <MoneyCurrent
-          items={items}
-          exact={exact}
-          lens={lens}
-          onSelect={setSelected}
-        />
+            {lens === "category" && <LeakCompare />}
+
+            {!isParsed && <MultiMonthCascade exact={exact} />}
+
+            <MoneyCurrent
+              items={items}
+              exact={exact}
+              lens={lens}
+              onSelect={setSelected}
+            />
+          </>
+        )}
 
         <section className="remaining">
           <div>
@@ -2754,6 +2822,7 @@ export default function App() {
         />
       ) : (
         <Report
+          session={session}
           onBack={() => {
             setView("landing");
             window.scrollTo({ top: 0, behavior: "smooth" });

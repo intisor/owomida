@@ -123,7 +123,10 @@ function makeTxn(bank: string, row: Row, index: number): Txn {
   }
 }
 
-export function buildDemo(overrides?: Record<string, string>): Analysis {
+export function buildDemo(
+  overrides?: Record<string, string>,
+  extraStatements: Statement[] = [],
+): Analysis {
   const opayTxns = OPAY_ROWS.map((r, i) => makeTxn("OPay", r, i))
   const gtbTxns = GTB_ROWS.map((r, i) => makeTxn("GTBank", r, i))
 
@@ -161,7 +164,7 @@ export function buildDemo(overrides?: Record<string, string>): Analysis {
     warnings: [],
   }
 
-  return analyze([opay, gtb], {
+  return analyze([opay, gtb, ...extraStatements], {
     overrides,
     openingOverride: 1634409,
     residual: [

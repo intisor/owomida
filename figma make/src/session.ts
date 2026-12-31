@@ -1,8 +1,15 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { analyze } from "./core/analyze"
 import { buildDemo } from "./core/demo"
 import { PasswordRequiredError, readStatement } from "./core/parsers"
 import { toMonthView, type MonthView } from "./core/monthView"
+import {
+  buildManualStatement,
+  createManualTxn,
+  loadTrackerState,
+  saveTrackerState,
+  type TrackerState,
+} from "./core/tracker"
 import {
   entityList,
   isConfigured,
@@ -14,7 +21,7 @@ import {
   saveOverrides,
 } from "./core/ai"
 import type { AiConfig, AiProgress, AiResult } from "./core/ai/types"
-import type { Analysis, Statement } from "./core/types"
+import type { Analysis, Kobo, Statement } from "./core/types"
 
 export interface IngestState {
   fileName: string
@@ -66,12 +73,56 @@ export function useOwomida() {
   const [aiResult, setAiResult] = useState<AiResult | null>(null)
   const [aiError, setAiError] = useState<string | null>(null)
   const [aiVerdict, setAiVerdict] = useState<string | null>(null)
+  const [tracker, setTracker] = useState<TrackerState>(() => loadTrackerState())
   const abortRef = useRef<AbortController | null>(null)
 
-  const analysis = useMemo<Analysis>(
-    () => (statements ? analyze(statements, { overrides }) : buildDemo(overrides)),
-    [statements, overrides],
+  useEffect(() => {
+    saveTrackerState(tracker)
+  }, [tracker])
+
+  const manualStatement = useMemo(
+    () => buildManualStatement(tracker.manualTxns),
+    [tracker.manualTxns],
   )
+
+  const analysis = useMemo<Analysis>(() => {
+    const extras = manualStatement ? [manualStatement] : []
+    return statements
+      ? analyze([...statements, ...extras], { overrides })
+      : buildDemo(overrides, extras)
+  }, [statements, overrides, manualStatement])
+
+  const addManual = useCallback(
+    (entry: {
+      kind: "expense" | "income"
+      amountNaira: number
+      description: string
+      category: string
+    }) => {
+      const txn = createManualTxn(entry)
+      setTracker((prev) => ({
+        ...prev,
+        manualTxns: [txn, ...prev.manualTxns],
+      }))
+    },
+    [],
+  )
+
+  const deleteManual = useCallback((id: string) => {
+    setTracker((prev) => ({
+      ...prev,
+      manualTxns: prev.manualTxns.filter((t) => t.id !== id),
+    }))
+  }, [])
+
+  const setBudget = useCallback((category: string, amountKobo: Kobo) => {
+    setTracker((prev) => {
+      const next = { ...prev.budgets }
+      if (amountKobo <= 0) delete next[category]
+      else next[category] = amountKobo
+      return { ...prev, budgets: next }
+    })
+  }, [])
 
   const month = useMemo<MonthView>(() => {
     const base = toMonthView(analysis)
@@ -264,6 +315,12 @@ export function useOwomida() {
     applyAi,
     discardAi,
     clearOverrides,
+    // tracker
+    budgets: tracker.budgets,
+    manualTxns: tracker.manualTxns,
+    addManual,
+    deleteManual,
+    setBudget,
   }
 }
 
