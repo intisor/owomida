@@ -2767,7 +2767,7 @@ function Report({
         <footer className="report-footer">
           <ReceiptLogo />
           <p>Your statements never leave this device.</p>
-          <span>OWOMIDA / 2026</span>
+          <span>OWOMIDA / {new Date().getFullYear()}</span>
         </footer>
       </section>
 
